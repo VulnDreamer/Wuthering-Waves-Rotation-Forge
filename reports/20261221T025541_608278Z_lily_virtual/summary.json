@@ -1,0 +1,21 @@
+{
+  "expected": 36,
+  "observed": 36,
+  "missing": 0,
+  "extra": 0,
+  "open_keys": [],
+  "anomalies": [],
+  "exact_edge_order": true,
+  "alignment_offset_ms": 0,
+  "max_abs_down_ms": 0,
+  "mean_abs_down_ms": 0,
+  "max_abs_hold_ms": 0,
+  "team": "lily",
+  "mode": "virtual",
+  "reason": "complete",
+  "armed_utc": "2026-12-21T02:55:41.608278+00:00",
+  "script_sha256": "4ca9ef699bf00d2df326121f3f53184f6f7c21ffa5960982be42d21dd4944e9c",
+  "plan_ms": 26800,
+  "elapsed_ms": 26800,
+  "keyboard_only": false
+}

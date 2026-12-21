@@ -1,0 +1,21 @@
+{
+  "expected": 41,
+  "observed": 41,
+  "missing": 0,
+  "extra": 0,
+  "open_keys": [],
+  "anomalies": [],
+  "exact_edge_order": true,
+  "alignment_offset_ms": 0,
+  "max_abs_down_ms": 0,
+  "mean_abs_down_ms": 0,
+  "max_abs_hold_ms": 0,
+  "team": "aemeath",
+  "mode": "virtual",
+  "reason": "complete",
+  "armed_utc": "2026-12-21T02:55:41.611548+00:00",
+  "script_sha256": "79d7d07eb6bcfb17ff77211c90b7567df866355ec4bba2335a96fafd6edbaca4",
+  "plan_ms": 30560,
+  "elapsed_ms": 30560,
+  "keyboard_only": false
+}

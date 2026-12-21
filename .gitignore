@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+logs/
+keyboard/
+tuned/
+.coverage
+.venv/
+build/
+dist/
+RotationForgeData/
+*.spec
+*.tmp
