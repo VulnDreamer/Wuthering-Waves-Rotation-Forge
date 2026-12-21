@@ -16,7 +16,9 @@ def main():
              "rotation.py", "measure.py", "listener.py", "test_forge.py", "verify_window.py",
              "package_release.py", "docs/firmware.md", "docs/mechanics.md",
              "reports/验收.md", "reports/listener.png", "reports/desktop.png", "reports/calibration.png",
-             "studio.py", "desktop.py", "desktop_check.py", "test_studio.py", "forge.ico", "LICENSE",
+             "studio.py", "desktop.py", "desktop_check.py", "test_studio.py", "forge.ico",
+             "schemes.py", "test_schemes.py", "dialogs.py", "ui_kit.py", "LICENSE",
+             "reports/action.png", "reports/lineup.png", "reports/mapping.png",
              "version_info.txt", "requirements-build.txt", "build_windows.ps1")]
     for team in TEAMS:
         plan = load(team)
@@ -43,7 +45,7 @@ def main():
                 link = (page.parent / url.partition("#")[0]).resolve().relative_to(ROOT).as_posix()
                 if link not in names:
                     raise ValueError(f"Unpackaged link {link}")
-    archive = ROOT.parent / (ROOT.name + "-v1.0.0-source.zip")
+    archive = ROOT.parent / (ROOT.name + "-v1.1.0-source.zip")
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as z:
         for name in names:
             z.write(ROOT / name, f"{ROOT.name}/{name}")
