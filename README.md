@@ -1,19 +1,55 @@
 # Wuthering Waves Rotation Forge
 
-Windows 单轮时间轴编辑器，支持逐行动作调时、前台 HID 输入记录、日志校准和 Flipper Zero 官方 BadUSB TXT 导出。全程本地处理，不访问游戏进程。默认时序待实测，程序无法判断命中、技能高亮或资源是否充足。
+Windows 单轮时间轴编辑器，支持自定义三人阵容、拖拽编排、按键映射、方案导入导出、前台 HID 记录与 Flipper Zero 官方 BadUSB TXT 导出。全程本地处理，不访问游戏进程。默认时序待实测，程序无法判断命中、技能高亮或资源是否充足。
 
-**[下载 Windows x64 免安装版](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/download/v1.0.0/RotationForge.exe)** · [SHA-256](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/download/v1.0.0/RotationForge.exe.sha256) · [版本说明](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/tag/v1.0.0)
+**[下载 Windows x64 免安装版](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/download/v1.1.0/RotationForge.exe)** · [SHA-256](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/download/v1.1.0/RotationForge.exe.sha256) · [版本说明](https://github.com/VulnDreamer/Wuthering-Waves-Rotation-Forge/releases/tag/v1.1.0)
 
 ![主窗口，选择动作并按毫秒调整时间](reports/desktop.png)
 
 ## Windows 快速开始
 
 1. 将 `RotationForge.exe` 放在可写目录并双击。单文件版内置 Python、Tk 和两队参数，不需要安装。当前版本未签名，运行前可用 `Get-FileHash .\RotationForge.exe -Algorithm SHA256` 核对发布页校验值。
-2. 选择阵容，点表格行或时间轴色块，在右侧设置按压时长和释放后等待。按 Enter、点击「应用时间」或换行会保存。带星号的动作已修改。两队设置分开保存，支持本次会话内撤销、还原本行或全队。
+2. 从左上角选择方案，或点击「新建」。点表格行或时间轴色块，在右侧调整按压和释放后的等待时间。按 Enter、点击「应用时间」或换行即可保存。星号表示该行时长与原模板不同。
 3. 点右上方输入模式按钮可切换键鼠或纯键盘。初次设备测试建议用纯键盘，J、K 分别替代左右键。「增益窗口核对」只比较输入间隔和参考时长。
-4. 点击「导出 TXT」或按 Ctrl+S。程序先应用正在编辑的值，再生成带时间戳的独立文件并回读校验。「打开数据目录」可以看到 `exports`、`logs` 和 `settings.json`。默认保存在 EXE 旁的 `RotationForgeData`，目录不可写时改用 `%LOCALAPPDATA%\RotationForgeData`。
+4. 点击「导出 TXT」或按 Ctrl+E。程序先应用正在编辑的值，再生成带时间戳的独立文件并回读校验。「打开数据目录」可以看到 `exports`、`logs` 和 `settings.json`。默认保存在 EXE 旁的 `RotationForgeData`，目录不可写时改用 `%LOCALAPPDATA%\RotationForgeData`。
 5. 点击「HID 输入测试」。保持测试窗口在前台，鼠标留在画布上。按 F8 后再手动确认 Flipper 执行。**在设备上按 Stop 才能停止输出，Esc 只结束记录。** USB 鼠标中止有残留风险，请先阅读下方停止说明。
 6. 录制结束后关闭测试窗口，点击「校准最近记录」。也可以点击「导入日志校准」使用以前保存的完整记录。确认预览后点「应用校准」，再次导出 TXT。仅导入或取消不会应用校准结果。
+
+## 自定义阵容和动作
+
+### 建立方案
+
+点击「新建」，输入名称、三个不同的角色名和起手槽位。可以从空白时间轴开始，也可以复制当前方案的动作和映射。新建方案会出现在左上角列表中。「阵容与起手」可再次修改。
+
+在同一组角色间调整槽位时，换人动作跟随角色。假设原来 1 号莉莉、2 号锁暝、3 号心，将心移到 1 号并把莉莉移到 3 号后，原先切心用的 3 会变成 1。用箭头调整顺序时起手角色也会跟随。手动输入姓名后请检查起手槽位。若更换成员，原有换人动作按槽位保留，动作名称和观察说明不会自动改写。
+
+![调整三人槽位和起手](reports/lineup.png)
+
+### 调整动作
+
+- 选中一行后点「添加动作」，新行插入其后。空白方案直接添加第一行。支持点按、长按、组合键、换人、纯等待。编辑已有行可修改动作名称、类型、原始按键、时间和观察条件。
+- 按住行拖动到目标位置的绿色插入线后松开。拖到列表边缘可以滚动。也可以使用上移、下移或 Alt+↑、Alt+↓。Delete 删除选中行，Ctrl+Z 撤销。编号随动作保留，实际执行顺序以行位置为准。
+- 每次变动都会重算后续的起点和在场角色。移动到另一段时，普通动作属于新位置所在的角色。若产生重复切入当前角色的动作，底部会标出编号。空白、只有等待或存在重复切人的草稿可以保存，修正后才能测试和导出 TXT。
+- 自定义单轮可以结束在任意角色。改变模板的动作结构后，原有角色增益窗口不再直接套用。此时可查看出场顺序。角色名称和动作说明由用户提供，程序不会推断游戏机制。
+
+![插入组合键动作](reports/action.png)
+
+### 映射与共享
+
+「按键映射」可为普攻、闪避、技能、换人槽位及方案已经使用的其他按键指定输出。原始键仅映射一次。纯键盘模式随后把鼠标左、右键转成 J、K。表格「实际输入」、记录器和导出的脚本使用相同结果。三个槽位的输出必须互不重复，普通动作不能占用这些键。组合内的多个原始键也不能映射到同一个输出。
+
+![按键映射](reports/mapping.png)
+
+| 用途 | 操作 |
+|---|---|
+| 保存可编辑方案 | 点击「保存方案」或按 Ctrl+S，保存为 `.wwrf.json`。默认目录为 `RotationForgeData/plans` |
+| 导入其他方案 | 点击「导入方案」选择 JSON，校验通过后生成独立副本。重名不会覆盖已有方案 |
+| 导出设备文件 | 点击「导出 TXT」或按 Ctrl+E。TXT 只供设备执行，无法完整还原阵容和映射 |
+| 清理本机列表 | 「移除方案」只移除选中的自建方案，需确认。已单独保存的文件不受影响 |
+
+程序自动保存本机方案列表。将新版 EXE 放到旧版所在目录即可沿用原数据。识别到 v1.0.0 设置时，第一次写入新版格式前会在数据目录保留 `settings-时间戳.bak`。旧程序不能直接读取新版列表。回退时请先另存新版方案，再使用备份恢复旧设置。
+
+方案文件保存原始按键、映射、输入模式、槽位、起手和动作参数。导入仅解析结构化字段，不读取任意脚本指令。导入后请先检查实际输出和时长，再在独立窗口验证。
 
 ## 日志校准
 
@@ -26,7 +62,7 @@ Windows 单轮时间轴编辑器，支持逐行动作调时、前台 HID 输入�
 | 采用实测节奏 | 复现一轮人工输入的速度 | 按压取松开减去按下，等待取下次按下减去本次松开 |
 | 反向补偿误差 | 同一脚本多次测得稳定的设备偏差后微调 | 新值等于两倍原值减去本次实测值，按压和等待分别计算 |
 
-时间四舍五入至整数毫秒。首个输入前的等待和最后一次松开后的等待无法从日志分离，保留原值。拒绝错序、漏按、多按、按键未释放、重叠和越界的样本。原始事件里按住时的重复按下会被忽略。组合键的共同保持时长须手动校准。校准针对按键时序，不能推算角色动作帧或抵消随机卡顿。
+时间取最接近的整数毫秒。首个输入前的等待和最后一次松开后的等待无法从日志分离，保留原值。拒绝错序、漏按、多按、按键未释放、跨动作重叠和越界的样本。原始事件里按住时的重复按下会被忽略。组合键以最后一个键按下至第一个键松开作为共同按压时长，后等从最后一个键松开算起。没有共同按压区间时不应用校准。校准针对按键时序，不能推算角色动作帧或抵消随机卡顿。
 
 ## 内置阵容
 
@@ -43,7 +79,7 @@ Windows 单轮时间轴编辑器，支持逐行动作调时、前台 HID 输入�
 
 运行图形界面可执行 `python -X utf8 desktop.py`。在 Windows x64 上使用 Python 3.13 和 PowerShell 执行 `.\build_windows.ps1`，会在项目的 `.venv` 中安装固定构建依赖、运行单元测试并输出 `dist/RotationForge.exe` 及校验文件。首次构建需要下载依赖。`.\dist\RotationForge.exe --self-test` 在临时目录内用合成事件复验打包结果，短暂打开测试窗口。仅在桌面可用时运行。
 
-图形层见 [desktop.py](desktop.py)，设置和校准见 [studio.py](studio.py)，窗口自检见 [desktop_check.py](desktop_check.py)，回归测试见 [test_studio.py](test_studio.py)。
+图形层见 [desktop.py](desktop.py)、[dialogs.py](dialogs.py) 和 [ui_kit.py](ui_kit.py)，方案结构与导入校验见 [schemes.py](schemes.py) 和 [方案测试](test_schemes.py)，设置和校准见 [studio.py](studio.py)，窗口自检见 [desktop_check.py](desktop_check.py)，回归测试见 [test_studio.py](test_studio.py)。
 
 ### 命令行与离线回放
 
@@ -108,7 +144,7 @@ python -X utf8 forge.py listen lily --set L09.hold_ms=3250 --set L09.wait_ms=360
 L01,莉莉,combo,SHIFT+w,180,240,组合输入实验,待实测
 ```
 
-动作编号采用一个大写字母加 2–3 位数字且不能重复。允许小写英文字母、槽位 1–3、`SHIFT`、`SPACE`、`LEFTCLICK` 和 `RIGHTCLICK`。槽位只用于换人。单轮最多 100 行、180 秒，同时最多保持 5 个键。单键或组合按住 1–10000 ms，释放后等待 0–30000 ms。这些是本项目的验证范围。未提供直接拼接任意指令的接口。
+动作编号采用一个大写字母加 2–3 位数字且不能重复。允许小写英文字母、数字 0–9（其中 1–3 预留为槽位）、`SHIFT`、`SPACE`、`LEFTCLICK` 和 `RIGHTCLICK`。槽位只用于换人。单轮最多 100 行、180 秒，同时最多保持 5 个键。单键或组合按住 1–10000 ms，释放后等待 0–30000 ms。这些是本项目的验证范围。未提供直接拼接任意指令的接口。
 
 ## 看懂日志
 

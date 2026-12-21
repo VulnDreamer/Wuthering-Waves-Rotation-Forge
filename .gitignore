@@ -10,3 +10,4 @@ dist/
 RotationForgeData/
 *.spec
 *.tmp
+*.wwrf.json

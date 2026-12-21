@@ -4,12 +4,14 @@ import time
 import tkinter as tk
 
 from measure import save
-from rotation import Edge, TEAMS
+from rotation import Edge
 
 BG, PANEL, STROKE = "#0c1520", "#132333", "#2a3b4d"
 WHITE, MUTED, AQUA, AMBER = "#f3f7fa", "#9bb2c7", "#6ee5cd", "#ffcb85"
 COLORS = (AQUA, "#9abaff", AMBER)
 KEYMAP = {"Shift_L": "SHIFT", "Shift_R": "SHIFT", "space": "SPACE"}
+KEYMAP.update(dict(zip(("parenright", "exclam", "at", "numbersign", "dollar", "percent",
+                        "asciicircum", "ampersand", "asterisk", "parenleft"), "0123456789")))
 NAMES = {"LEFTCLICK": "左键", "RIGHTCLICK": "右键", "SHIFT": "Shift", "SPACE": "Space"}
 
 
@@ -150,16 +152,16 @@ class Listener:
         status = {"ready": "待命", "listening": "记录中", "done": "记录结束"}[self.state]
         label(w-32, 34, status + ("    ·    合成测试" if self.mode.endswith("synthetic") else "    ·    本地窗口"),
               AQUA, 14, True, "e")
-        label(32, 82, self.plan.title, WHITE, 27, True)
+        label(32, 82, self.plan.title, WHITE, 27 if len(self.plan.title) <= 20 else 17, True)
         label(w-32, 83, f"{self.plan.duration / 1000:.2f} s   /   {len(self.expected)} 次按压", MUTED, 15, False, "e")
         label(32, 122, self.message, AMBER if self.state != "listening" else AQUA, 15)
         block(32, 150, w-32, 282, PANEL)
         pos = (self.elapsed - self.first + self.expected[0].start) if self.first is not None else 0
         def px(ms):
             return 127 + (w-186) * min(1, ms / self.plan.duration)
-        for idx, actor in enumerate(TEAMS[self.plan.team]):
+        for idx, actor in enumerate(self.plan.roster):
             y = 181 + idx * 34
-            label(50, y, actor, COLORS[idx], 14, True)
+            label(44, y, actor if len(actor) <= 5 else actor[:4]+"…", COLORS[idx], 14, True)
             block(127, y-1, w-59, y+1, STROKE)
             for a in self.plan.items:
                 if a.actor != actor or not a.keys:

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 TEAMS = {"lily": ("莉莉", "锁暝", "心"), "aemeath": ("爱弥斯", "达妮娅", "千咲")}
 START = {"lily": "莉莉", "aemeath": "千咲"}
 BUTTONS = {"LEFTCLICK", "RIGHTCLICK"}
-KEYS = set("123abcdefghijklmnopqrstuvwxyz") | BUTTONS | {"SHIFT", "SPACE"}
+KEYS = set("0123456789abcdefghijklmnopqrstuvwxyz") | BUTTONS | {"SHIFT", "SPACE"}
 SAFE = {"LEFTCLICK": "j", "RIGHTCLICK": "k"}
 GATE = "WAIT_FOR_BUTTON_PRESS"
 FIELDS = "id actor kind input hold_ms wait_ms action check".split()
@@ -47,6 +47,7 @@ class Action:
     label: str
     check: str
     start: int
+    logical: tuple[str, ...] = ()
 
     @property
     def end(self):
@@ -65,10 +66,14 @@ class Plan:
     team: str
     items: tuple[Action, ...]
     keyboard: bool = False
+    roster: tuple[str, ...] = ()
+    opening: int = 1
+    mapping: tuple[tuple[str, str], ...] = ()
+    name: str = ""
 
     @property
     def duration(self):
-        return self.items[-1].end + self.items[-1].wait
+        return self.items[-1].end + self.items[-1].wait if self.items else 0
 
     @property
     def edges(self):
@@ -78,7 +83,22 @@ class Plan:
 
     @property
     def title(self):
-        return " / ".join(TEAMS[self.team])
+        return " / ".join(self.roster)
+
+    @property
+    def first(self):
+        return self.roster[self.opening-1]
+
+    @property
+    def blocked(self):
+        if not any(a.keys for a in self.items):
+            return "请至少添加一个按键动作。"
+        active = self.first
+        for a in self.items:
+            if a.kind == "swap" and a.actor == active:
+                return f"{a.id} 重复切换到场上角色，请调整或删除该行。"
+            active = a.actor
+        return ""
 
 
 def parse_overrides(values):
@@ -128,22 +148,26 @@ def load(team, overrides=(), keyboard=False, *, folder=ROOT / "profiles"):
             else:
                 require(not set(keys).intersection("123"), "请用 swap 切换角色")
             require(actor == r["actor"], "角色与槽位不符")
+            logical = keys
             if keyboard:
                 keys = tuple(SAFE.get(k, k) for k in keys)
                 require(len(set(keys)) == len(keys), "纯键盘映射冲突")
             for name in ["action", "check"]:
                 require(re.fullmatch(r"[^=+@\-\s|][^|\r\n]{0,99}", r[name]), "说明字段格式错误")
-            items.append(Action(aid, actor, kind, keys, hold, wait, r["action"], r["check"], now))
+            items.append(Action(aid, actor, kind, keys, hold, wait, r["action"], r["check"], now, logical))
             now += hold + wait
             require(len(items) <= MAX_ACTIONS and now <= MAX_MS, "超过单轮上限")
     if edits:
         raise ValueError(f"找不到要调整的动作 {list(edits)}")
     if not any(a.keys for a in items) or actor != START[team]:
         raise ValueError("单轮须有输入且返回起始角色")
-    return Plan(team, tuple(items), keyboard)
+    return Plan(team, tuple(items), keyboard, TEAMS[team], TEAMS[team].index(START[team])+1,
+                name=" · ".join(TEAMS[team]))
 
 
 def render(plan):
+    if plan.blocked:
+        raise ValueError(plan.blocked)
     mode = "KEYBOARD" if plan.keyboard else "MOUSE"
     lines = [f"REM WWRF {plan.team} {mode} ONCE - UNCALIBRATED", GATE]
     for a in plan.items:
@@ -195,6 +219,11 @@ def verify(plan, data):
 
 
 def windows(plan):
+    if plan.team not in WINDOWS or set(plan.roster) != set(TEAMS[plan.team]):
+        return
+    base = load(plan.team)
+    if [(a.id, a.actor, a.kind) for a in plan.items] != [(a.id, a.actor, a.kind) for a in base.items]:
+        return
     starts = {a.id: a.start for a in plan.items}
     for left, right, limit, name in WINDOWS[plan.team]:
         gap = starts[right] - starts[left] if left in starts and right in starts else None
@@ -212,7 +241,7 @@ def table(plan, markdown=False):
                      a.end if a.keys else "—", a.hold, a.wait, a.label, a.check, source])
     if markdown:
         rows.insert(1, ["---"] * len(cols))
-        head = (f"# {plan.title} · 单次启动轴\n\n起始角色为{START[plan.team]}。手动确认后从 0 ms 开始，"
+        head = (f"# {plan.title} · 单次启动轴\n\n起始角色为{plan.first}。手动确认后从 0 ms 开始，"
                 f"共 {len(plan.items)} 行，计划 {plan.duration} ms。换人行标注目标角色。"
                 "观察条件仅作人工核对。所有按压和等待均待实测。\n\n")
         body = "".join("| " + " | ".join(map(str, row)) + " |\n" for row in rows)
